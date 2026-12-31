@@ -50,7 +50,7 @@ You see how much it's used and what fails. You never see who asked, or what.
 It speaks MCP, the open standard for this, in its versions from March 2025 to July 2026.
 
 - **Claude,** on the web: tried with a real account, from connecting to pausing and going on.
-- **ChatGPT:** built by its documentation, and not tried yet. It needs one of its paid plans.
+- **ChatGPT,** on the web: tried with a real account, from connecting to renewing its key. It needs a paid plan, and Plus is enough.
 - **Others** that speak MCP should work, too, and we haven't tried them. The page then says that we don't know the app.
 
 Did you try one? [Tell us how it went](https://community.forumwright.com/t/extensions).

@@ -31,7 +31,7 @@ Settings → AI Connect → **Add to Claude**. Claude opens with everything fill
 
 ### ChatGPT
 
-Not tried yet, so tell us how it goes. It has no button for this, and it needs one of its paid plans. Settings → AI Connect → **ChatGPT** shows the two steps, with the address to copy.
+It has no button for this, and it needs a paid plan. Plus is enough. Settings → AI Connect → **ChatGPT** shows the two steps, with the address to copy.
 
 ### Another app
 
