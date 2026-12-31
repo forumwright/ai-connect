@@ -8,7 +8,7 @@
 
 "What did people say about shutters in the cold?" "What did I miss this week?" "Where was I in my course?" Members ask that where they ask everything else, and the answer comes from your community, with links to where it stands.
 
-**This is the first version, and it's new.** [What isn't there yet](#not-there-yet) stands below.
+**It's new.** [What isn't there yet](#not-there-yet) stands below.
 
 ## What an app can do
 
