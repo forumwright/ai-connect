@@ -1,0 +1,46 @@
+{
+    "name": "forumwright/ai-connect",
+    "description": "Members ask their own AI app about your community. It sees what they see.",
+    "type": "forumwright-extension",
+    "license": "MIT",
+    "authors": [{ "name": "Forumwright" }],
+    "require": {
+        "php": "^8.3",
+        "forumwright/core": "^0.1.2",
+        "laravel/mcp": "^1.4"
+    },
+    "homepage": "https://forumwright.com",
+    "support": {
+        "issues": "https://community.forumwright.com/t/bugs",
+        "forum": "https://community.forumwright.com/t/extensions",
+        "source": "https://github.com/forumwright/ai-connect"
+    },
+    "autoload": {
+        "psr-4": { "Forumwright\\AiConnect\\": "src/" }
+    },
+    "extra": {
+        "forumwright": {
+            "name": "AI Connect",
+            "requires": "^0.1.2",
+            "icon": "chat",
+            "color": "#b0185b",
+            "kind": "community",
+            "picture": [".github/pictures/mine.webp", ".github/pictures/mine-dark.webp"],
+            "adds": [
+                "Members connect the AI app they already use, such as Claude, and ask it about your community",
+                "The app sees what its member sees, and there’s no way for it to publish, send or delete",
+                "“What did I miss?”, “Where was I in my course?”, and everything they can read here, with links",
+                "“What my assistant did”: a page for every member, with pause and disconnect",
+                "For you: one switch, places that no app reads, numbers without names, and a check of your hosting",
+                "One permission: who may connect an AI app"
+            ],
+            "data": [
+                "For each member who connects an app: which one, since when, and for 30 days what it looked up, encrypted. Only they can read that. It’s in their own download, and goes when their account is erased.",
+                "What a member’s app asks for is sent to the company behind that app. The page says so before they let it in.",
+                "Members who keep their posts out of AI aren’t in it, and neither are private messages, reports and the email addresses of accounts."
+            ]
+        }
+    },
+    "minimum-stability": "alpha",
+    "prefer-stable": true
+}
