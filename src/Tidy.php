@@ -12,6 +12,7 @@ final class Tidy
 
     public function __invoke(): void
     {
+        SignIn\SiteKey::since(); // also when no app asks: else a mistake from weeks ago would count into the next one
         DB::table('forumwright_ai_connect_keys')->where(fn ($q) => $q->where('expires_at', '<', now()->subDay())->orWhereNotIn('connection_id', Connection::query()->select('id')))->delete();
         DB::table(SignIn\Documents::TABLE)->where(fn ($q) => $q->where('looked_at', '<', now()->subDays(self::DAYS))->orWhere(fn ($q) => $q->whereNull('looked_at')->where('asked_at', '<', now()->subDay())))->delete();
         DB::table(Calls::STEPS)->where('asked_at', '<', now()->subDays(self::DAYS))->delete();

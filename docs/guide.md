@@ -29,6 +29,8 @@ What you see first, and pictures, are in the [README](../README.md).
 
 Settings → AI Connect → **Add to Claude**. Claude opens with everything filled in: press "Add", then "Connect". Your community asks whether you want to let it in.
 
+The picture in Claude is Claude's choice. Right now it seems to be the icon of your main domain, so a community at community.example.com shows the one of example.com.
+
 ### ChatGPT
 
 It has no button for this, and it needs a paid plan. Plus is enough. Settings → AI Connect → **ChatGPT** shows the two steps, with the address to copy.
@@ -87,7 +89,9 @@ People can write things into a post that are meant to trick an app. AI Connect m
 | "The address answers" isn't checked | A firewall in front of your site answers instead. Ask your hosting to let POST requests to `/forumwright-mcp` through |
 | "Signing in gets through" isn't checked | Your hosting takes the key out of each request. Ask them to pass on the `Authorization` header. On Apache that's the line `CGIPassAuth On` |
 | "Apps find the way in by themselves" isn't checked | Your hosting answers at `/.well-known/` itself. Many apps find another way. If one doesn't, ask your hosting to hand `/.well-known/oauth-protected-resource/forumwright-mcp` on to your site |
+| "Nothing through yet" stands beside an app on your page, or a yellow line on the owner's page | The app got its key, and nothing it asks reaches your site with it. "Try it" on the owner's page says what's in the way |
 | The app wants to be connected again and again | Tell us which app, and what the owner's page says under "What got no answer" |
+| Apps say "try again in a few minutes", and you've just moved your site or put a backup back | Your site runs with another `APP_KEY` than before. Put the old one back within a day, and the connections usually go on by themselves. After that, members connect their apps again |
 | The app says it can't find something the member can see | It may be by somebody who keeps their posts out of AI, or in a place your team keeps out |
 
 Didn't help? Ask in [our community](https://community.forumwright.com/t/extensions).

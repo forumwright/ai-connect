@@ -6,6 +6,7 @@ use Forumwright\AiConnect\Allowed;
 use Forumwright\AiConnect\Calls;
 use Forumwright\AiConnect\Connection;
 use Forumwright\AiConnect\MembersData;
+use Forumwright\AiConnect\Quiet;
 use Forumwright\AiConnect\Reading\Library;
 use Forumwright\AiConnect\SignIn\Keys;
 use Forumwright\AiConnect\SignIn\Ways;
@@ -32,8 +33,10 @@ final class OwnController
         $rows = DB::table(Calls::STEPS)->where('user_id', $me->id)->when($before > 0, fn ($q) => $q->where('id', '<', $before))->orderByDesc('id')->limit(self::EACH + 1)->get();
         $site = (string) $settings->get('site.name', config('app.name'));
 
+        $apps = Connection::of($me)->get();
+
         return view('ai-connect::own', [
-            'me' => $me, 'site' => $site, 'apps' => Connection::of($me)->get(), 'may' => $allowed->mayConnect($me),
+            'me' => $me, 'site' => $site, 'apps' => $apps, 'quiet' => Quiet::connections($apps->modelKeys()), 'may' => $allowed->mayConnect($me),
             'week' => DB::table(Calls::STEPS)->where('user_id', $me->id)->where('asked_at', '>=', now()->subWeek())->whereNull('refused')->count(),
             'days' => $this->lines($me, $rows->take(self::EACH), $library), 'older' => $rows->count() > self::EACH ? (int) $rows[self::EACH - 1]->id : null,
             'server' => Ways::server(),
@@ -74,7 +77,9 @@ final class OwnController
      */
     public function tryIt(Request $request, int $id): JsonResponse
     {
-        return response()->json(['at' => route('ai-connect.server'), 'key' => Keys::make($this->mine($request, $id)->id, Keys::ACCESS, seconds: 60)], 200, ['Cache-Control' => 'no-store']);
+        $mine = $this->mine($request, $id)->id;
+
+        return response()->json(['at' => route('ai-connect.server'), 'key' => Keys::make($mine, Keys::ACCESS, Keys::site($mine), seconds: 60)], 200, ['Cache-Control' => 'no-store']);
     }
 
     /**

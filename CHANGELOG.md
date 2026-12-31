@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+- Apps usually stay connected when your site runs with another `APP_KEY` for a while, after a move or a backup: for a day they hear "try again later" instead of "connect again". A new password still ends every connection at once.
+- "Connected" only stands beside an app when something it asked has come through. If nothing does, your page says so, and the owner's page says where to look.
+- "What did I miss?" says when you've already answered.
+- Apps that show a picture get your community's own icon.
+- ChatGPT: a paid plan is needed, and Plus is enough.
+
 ## 0.1.0
 
 The first version. It needs Forumwright 0.1.2 or newer.

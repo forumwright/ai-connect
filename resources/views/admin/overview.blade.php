@@ -8,6 +8,7 @@
 <div class="aica">
     @include('ai-connect::admin.style')
     <x-forumwright::admin.hero :hero="$hero" />
+    @if ($quiet > 0)<p class="aica-tell" role="status">{{ Icons::svg('warning', 20) }}<span>{{ trans_choice('ai-connect::owner.quiet', $quiet, ['n' => $quiet]) }}</span></p>@endif
 
     <div class="aica-cols">
         <div class="aica-side">

@@ -197,6 +197,7 @@ final class CatchUp implements Tool
             };
         }
         [$hits, $silent, $past] = $discussions->passages($me, $open, array_values(array_unique(array_filter($keys))), 240, self::EACH);
+        $answered = $this->answeredSince($me, $hits);
         // An invitation without the words that came with it: those are from one person to another.
         $invites = array_map(fn (array $i): int => (int) $i['row']->detail, array_filter($shown, fn (array $i): bool => $i['row']->kind === Invites::KIND));
         $groups = $invites === [] ? [] : Group::query()->whereIn('id', $invites)->pluck('name', 'id')->all();
@@ -215,7 +216,7 @@ final class CatchUp implements Tool
             } elseif (isset($hits[$keys[$n]])) {
                 $said[$keys[$n]] = true;
                 $more = $row->kind === 'reply' && $row->count > 1 ? ' '.trans_choice('ai-connect::said.missed.others', $row->count - 1, ['n' => $row->count - 1]) : '';
-                $out[] = [$this->line($hits[$keys[$n]], $what.$more, $marks), (int) $row->post_id];
+                $out[] = [$this->line($hits[$keys[$n]], $what.$more, $marks, $row->kind !== 'best_answer' && in_array($keys[$n], $answered, true)), (int) $row->post_id];
             }
         }
 
@@ -240,11 +241,12 @@ final class CatchUp implements Tool
         $new = $discussions->takingPart($open[1])->whereIn('post_id', $ids)->where('created_at', '>=', $since)->where('user_id', '!=', $me->id)->groupBy('post_id')->selectRaw('post_id, count(*) as many, max(id) as newest')->toBase()->get()->keyBy('post_id');
         $there = array_values(array_filter($ids, fn (int $id): bool => $new->has($id)));
         [$hits, , $past] = $discussions->passages($me, $open, array_map(fn (int $id): string => 'r'.$new[$id]->newest, $there), 160, self::PLACES);
+        $answered = $this->answeredSince($me, $hits);
         $out = $not = [];
         foreach ($there as $id) {
             $r = $new[$id];
             if (isset($hits['r'.$r->newest])) {
-                $out[] = [$this->line($hits['r'.$r->newest], trans_choice('ai-connect::said.missed.new', (int) $r->many, ['n' => (int) $r->many]), $marks), $id];
+                $out[] = [$this->line($hits['r'.$r->newest], trans_choice('ai-connect::said.missed.new', (int) $r->many, ['n' => (int) $r->many]), $marks, in_array('r'.$r->newest, $answered, true)), $id];
             } elseif (in_array('r'.$r->newest, $past, true)) {
                 $not[] = $id;
             }
@@ -281,8 +283,22 @@ final class CatchUp implements Tool
         return [$out, array_fill(0, max(0, $more), null)];
     }
 
-    private function line(Hit $hit, string $what, Marks $marks): string
+    /**
+     * Which of these the member has written after, in the same discussion: that's nothing they missed.
+     *
+     * @param  array<string, Hit>  $hits
+     * @return list<string> their keys
+     */
+    private function answeredSince(User $me, array $hits): array
     {
-        return '- '.implode(' · ', array_filter([$what, $hit->id, ...$hit->facts]))."\n".$marks->around('“'.$hit->title.'” · '.$hit->by.' · '.$hit->url, $hit->passage);
+        $post = array_map(fn (Hit $h): int => (int) substr($h->id, strlen(Discussions::KIND) + 1), $hits);
+        $last = $post === [] ? [] : Reply::query()->where('user_id', $me->id)->whereNull('hidden_at')->whereIn('post_id', array_unique($post))->groupBy('post_id')->selectRaw('post_id, max(id) as last')->pluck('last', 'post_id')->all();
+
+        return array_values(array_filter(array_keys($hits), fn (string $key): bool => ($last[$post[$key]] ?? 0) > ($key[0] === 'r' ? (int) substr($key, 1) : 0)));
+    }
+
+    private function line(Hit $hit, string $what, Marks $marks, bool $answered = false): string
+    {
+        return '- '.implode(' · ', array_filter([$what, $answered ? __('ai-connect::said.missed.answered') : null, $hit->id, ...$hit->facts]))."\n".$marks->around('“'.$hit->title.'” · '.$hit->by.' · '.$hit->url, $hit->passage);
     }
 }

@@ -1,7 +1,7 @@
 {
     "id": "forumwright-ai-connect",
     "name": "AI Connect",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Members ask their own AI app about your community. It sees what they see.",
     "requires": { "forumwright": "^0.1.2" },
     "autoload": {

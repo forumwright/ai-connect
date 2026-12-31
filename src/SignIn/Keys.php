@@ -57,12 +57,32 @@ final class Keys
         return $key;
     }
 
-    /** Whose key this is, if it's good now. */
+    /**
+     * What the app's newest key says about the site key, for one of our own beside it ("Try it"): asking with that one while
+     * the site runs with another APP_KEY mustn't end what the app's own key wouldn't.
+     *
+     * @return array<string, string>
+     */
+    public static function site(int $connection): array
+    {
+        $newest = DB::table(self::TABLE)->where('connection_id', $connection)->whereNotNull('details')->orderByDesc('id')->value('details');
+
+        return array_intersect_key((array) json_decode((string) $newest, true), ['site' => '']);
+    }
+
+    /** Whose key this is, if it's good now. Refused (503) while the site runs with another APP_KEY: see SiteKey. */
     public static function connection(string $key): ?Connection
     {
-        $row = strlen($key) > 100 ? null : DB::table(self::TABLE)->where('hash', self::hash($key))->where('kind', self::ACCESS)->where('expires_at', '>', now())->first(['id', 'connection_id', 'after_id', 'turn', 'used_at']);
-        $connection = $row === null ? null : Connection::query()->find((int) $row->connection_id);
-        if ($row !== null && $row->used_at === null) { // once for each key
+        $row = strlen($key) > 100 ? null : DB::table(self::TABLE)->where('hash', self::hash($key))->where('kind', self::ACCESS)->first(['id', 'connection_id', 'after_id', 'turn', 'used_at', 'details', 'expires_at']);
+        if ($row === null) {
+            return null;
+        }
+        SiteKey::look($row->details); // for one that ran out, too, or its app would try to renew just now
+        if ((string) $row->expires_at <= now()->toDateTimeString()) {
+            return null;
+        }
+        $connection = Connection::query()->find((int) $row->connection_id);
+        if ($row->used_at === null) { // once for each key
             if (! self::arrived($row)) {
                 $connection?->end();
 
@@ -125,6 +145,7 @@ final class Keys
         if ($row === null || ($app !== null && ! hash_equals((string) ($said['app'] ?? ''), $app))) {
             throw new Refused('invalid_grant', 'This key is over. Connect again.');
         }
+        SiteKey::look($row->details); // before anything is counted
         $connection = Connection::query()->find((int) $row->connection_id);
         $turn = self::arrived($row) ? self::turn((int) $row->id) : null;
         if ($turn === null) {
@@ -208,7 +229,7 @@ final class Keys
      */
     private static function pair(int $connection, string $app, ?string $old = null, ?int $row = null, int $turn = 0): array
     {
-        $make = fn (string $kind): string => self::make($connection, $kind, ['app' => $app], key: $old === null ? null : self::after($old, $kind, $turn), after: $row, turn: $turn);
+        $make = fn (string $kind): string => self::make($connection, $kind, ['app' => $app, 'site' => SiteKey::print()], key: $old === null ? null : self::after($old, $kind, $turn), after: $row, turn: $turn);
 
         return ['access_token' => $make(self::ACCESS), 'token_type' => 'Bearer', 'expires_in' => self::HOUR, 'refresh_token' => $make(self::REFRESH), 'scope' => Ways::SCOPE];
     }

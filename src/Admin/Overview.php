@@ -11,6 +11,7 @@ use Forumwright\Access\RoleEditor;
 use Forumwright\Admin\Hero;
 use Forumwright\Admin\Pages\Roles;
 use Forumwright\AiConnect\Allowed;
+use Forumwright\AiConnect\Quiet;
 use Forumwright\AiConnect\Reading\KeptOut;
 use Forumwright\AiConnect\SignIn\Ways;
 use Forumwright\Groups\GroupAccess;
@@ -170,7 +171,7 @@ final class Overview extends Page
         $say = fn (int|float $v): string => (string) Number::format($v, maxPrecision: 1, locale: app()->getLocale());
 
         return [
-            'n' => $n, 'on' => $on, 'kept' => $this->keptOut(), 'found' => $this->found(), 'some' => $on && ! $this->everybody ? $roles->map(fn (Role $r): string => $r->name)->all() : [], 'say' => $say,
+            'n' => $n, 'on' => $on, 'quiet' => count(Quiet::connections()), 'kept' => $this->keptOut(), 'found' => $this->found(), 'some' => $on && ! $this->everybody ? $roles->map(fn (Role $r): string => $r->name)->all() : [], 'say' => $say,
             'mayRoles' => app(AccessResolver::class)->can($me, 'roles.manage'), 'toRoles' => Roles::canAccess() ? Roles::getUrl() : null, 'server' => Ways::server(),
             'hero' => new Hero(area: $on ? 'good' : 'needs', icon: Icons::svg('ai-connect:plug', 28), title: __('ai-connect::owner.title'), line: __('ai-connect::owner.hero.'.($on ? 'on' : 'off')),
                 rings: [['v' => $say($n['members']), 't' => trans_choice('ai-connect::owner.hero.members', $n['members'])], ['v' => $say($n['asked']), 't' => trans_choice('ai-connect::owner.hero.asked', $n['asked'])],

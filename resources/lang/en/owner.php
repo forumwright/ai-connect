@@ -7,6 +7,7 @@ return [
         'on' => 'Members ask their own AI app about your community.', 'off' => 'Nobody may connect an app yet. You decide that below.',
         'members' => '{1} member connected|[0,*] members connected', 'asked' => '{1} question this week|[0,*] questions this week', 'fast' => 'for an answer', 'seconds' => ':n s',
     ],
+    'quiet' => '{1} An app has its key, and nothing it asks comes through. Press “Try it” under “Does your hosting go along?”: it says what’s in the way.|[2,*] :n apps have their keys, and nothing they ask comes through. Press “Try it” under “Does your hosting go along?”: it says what’s in the way.',
     'who' => [
         'title' => 'Who may use it',
         'switch' => 'Members may connect an AI app', 'help' => 'It reads as them, and can never do more than they can. Off, their apps get no answers until it’s on again. Owners always may.',

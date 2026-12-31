@@ -47,6 +47,7 @@ return [
         'others' => '{0} |{1} and 1 other|[2,*] and :n others',
         'new' => '{1} 1 new reply|[2,*] :n new replies',
         'before' => 'They once wrote about something like it: :id',
+        'answered' => 'they’ve answered since',
         'posts' => '{1} 1 new discussion|[0,*] :n new discussions',
         'replies' => '{1} 1 new reply|[0,*] :n new replies',
         'where' => 'most of it in',

@@ -7,6 +7,7 @@ use Forumwright\AiConnect\Connection;
 use Forumwright\AiConnect\Protocol\Server;
 use Forumwright\AiConnect\SignIn\Apps;
 use Forumwright\AiConnect\SignIn\Keys;
+use Forumwright\AiConnect\SignIn\Refused;
 use Forumwright\AiConnect\SignIn\Ways;
 use Forumwright\Models\User;
 use Illuminate\Contracts\Foundation\Application;
@@ -26,7 +27,11 @@ final class ServerController
     public function ask(Request $request, Application $app, ValidateMcpHeaders $headers): Response
     {
         $key = (string) $request->bearerToken();
-        $connection = $key === '' ? null : Keys::connection($key);
+        try {
+            $connection = $key === '' ? null : Keys::connection($key);
+        } catch (Refused $e) {
+            return self::problem($e->status, -32000, $e->getMessage())->withHeaders(['Retry-After' => '300', 'Cache-Control' => 'no-store']);
+        }
         $member = $connection === null ? null : User::query()->with('assignedRoles')->find($connection->user_id);
         if ($connection === null || $member === null || ! $connection->stands($member)) {
             $connection?->end(); // over is over: it doesn't come back with its member

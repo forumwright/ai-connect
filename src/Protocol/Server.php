@@ -5,7 +5,9 @@ namespace Forumwright\AiConnect\Protocol;
 use Forumwright\AiConnect\Asking;
 use Forumwright\AiConnect\Reading\Marks;
 use Forumwright\Settings\Settings;
+use Forumwright\Settings\Theme;
 use Laravel\Mcp\Enums\CacheScope;
+use Laravel\Mcp\Schema\Icon;
 use Laravel\Mcp\Server as Base;
 use Laravel\Mcp\Server\Attributes\Cacheable;
 use Laravel\Mcp\Server\Contracts\Transport;
@@ -22,7 +24,7 @@ final class Server extends Base
 {
     protected string $name = 'forumwright';
 
-    protected string $version = '0.1.0';
+    protected string $version = '0.1.1';
 
     /** Tools, and nothing we don't have. */
     protected array $capabilities = [self::CAPABILITY_TOOLS => ['listChanged' => false]];
@@ -41,6 +43,14 @@ final class Server extends Base
         parent::__construct($transport);
         // Our words, and the community's name as its owner set it. Never anything a member wrote.
         $this->instructions = __('ai-connect::said.instructions', ['site' => Marks::plain((string) $settings->get('site.name', config('app.name')))]);
+    }
+
+    /** The community's own icon, as its owner set it. Not every app shows it. */
+    protected function icons(): array
+    {
+        $icon = fn (int $size): Icon => Icon::from(app(Theme::class)->icon($size), 'image/png', ["{$size}x{$size}"]);
+
+        return [$icon(192), $icon(512)];
     }
 
     /** The list is the same for everybody and changes with a new version only. */

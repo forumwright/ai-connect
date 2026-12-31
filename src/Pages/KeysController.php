@@ -60,6 +60,6 @@ final class KeysController
             [$what, $status] = [['error' => $e->error, 'error_description' => $e->getMessage()], $e->status];
         }
 
-        return response()->json($what === [] ? (object) [] : $what, $status, ['Cache-Control' => 'no-store', 'Pragma' => 'no-cache'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return response()->json($what === [] ? (object) [] : $what, $status, ['Cache-Control' => 'no-store', 'Pragma' => 'no-cache'] + ($status === 503 ? ['Retry-After' => '300'] : []), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 }

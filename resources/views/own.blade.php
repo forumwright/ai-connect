@@ -30,12 +30,13 @@
         @endif
         <div class="ai-side">
             @foreach ($apps as $app)
-                @php $unknown = $app->app === \Forumwright\AiConnect\SignIn\Apps::OTHER; $place = $app->isOnAComputer() ? __('ai-connect::page.app_here') : $app->host; @endphp
+                @php $unknown = $app->app === \Forumwright\AiConnect\SignIn\Apps::OTHER; $place = $app->isOnAComputer() ? __('ai-connect::page.app_here') : $app->host; $nothing = $app->paused_at === null && in_array($app->id, $quiet, true); @endphp
                 <section class="fw-card ai-card" aria-labelledby="ai-app-{{ $app->id }}">
-                    <div class="ai-app"><i @class(['ai-dot', 'is-ok' => $app->paused_at === null])><x-fw::icon :name="$app->paused_at === null ? 'ai-connect:plug' : 'ai-connect:pause'" size="19" /></i>
-                        <div><h2 id="ai-app-{{ $app->id }}" dir="auto">{{ $unknown ? __('ai-connect::page.app_unknown') : $app->name }}</h2><small dir="auto">{{ $unknown ? __('ai-connect::page.app_calls', ['app' => $app->name, 'place' => $place]) : $place }}</small></div><x-fw::badge :tone="$app->paused_at === null ? 'ok' : 'neutral'">{{ __($app->paused_at === null ? 'ai-connect::page.on' : 'ai-connect::page.paused') }}</x-fw::badge></div>
+                    <div class="ai-app"><i @class(['ai-dot', 'is-ok' => $app->paused_at === null && ! $nothing])><x-fw::icon :name="$app->paused_at === null ? 'ai-connect:plug' : 'ai-connect:pause'" size="19" /></i>
+                        <div><h2 id="ai-app-{{ $app->id }}" dir="auto">{{ $unknown ? __('ai-connect::page.app_unknown') : $app->name }}</h2><small dir="auto">{{ $unknown ? __('ai-connect::page.app_calls', ['app' => $app->name, 'place' => $place]) : $place }}</small></div><x-fw::badge :tone="$app->paused_at === null && ! $nothing ? 'ok' : 'neutral'">{{ __($nothing ? 'ai-connect::page.quiet.0' : ($app->paused_at === null ? 'ai-connect::page.on' : 'ai-connect::page.paused')) }}</x-fw::badge></div>
                     <p class="ai-mu">{{ __('ai-connect::page.app_line', ['day' => $day($app->made_at)]) }}, {{ $app->asked_at === null ? __('ai-connect::page.never_asked') : __('ai-connect::page.last', ['ago' => $app->asked_at->diffForHumans()]) }}</p>
-                    @if ($app->asked_at === null)<p class="ai-now"><x-fw::icon name="chat" size="18" /><span>{{ __('ai-connect::page.ask_now', ['site' => $site]) }}</span></p>@endif
+                    @if ($nothing)<p class="ai-now" role="status"><x-fw::icon name="warning" size="18" /><span>{{ __('ai-connect::page.quiet.1', ['app' => $unknown ? __('ai-connect::page.connect.this') : $app->name]) }}</span></p>
+                    @elseif ($app->asked_at === null)<p class="ai-now"><x-fw::icon name="chat" size="18" /><span>{{ __('ai-connect::page.ask_now', ['site' => $site]) }}</span></p>@endif
                     <div class="ai-acts">
                         <x-fw::button look="ghost" size="small" data-ai-try="{{ route('ai-connect.try', $app->id) }}" aria-describedby="ai-try-{{ $app->id }}">{{ __('ai-connect::page.try.0') }}</x-fw::button>
                         <form method="POST" action="{{ route('ai-connect.pause', $app->id) }}">@csrf<input type="hidden" name="on" value="{{ $app->paused_at === null ? 0 : 1 }}"><x-fw::button type="submit" look="ghost" size="small">{{ $app->paused_at === null ? __('ai-connect::page.pause.0') : __('ai-connect::page.go_on') }}</x-fw::button></form>
