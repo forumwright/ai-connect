@@ -16,6 +16,9 @@ final class SiteKey
 {
     public const SETTING = 'forumwright-ai-connect.site_key';
 
+    /** Seconds after which an app may ask again. The real Claude keeps to it, and its member may be sitting there. */
+    public const AGAIN = 60;
+
     /** Seconds for which another one may be a mistake. */
     private const PASSES = 86400;
 

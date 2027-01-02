@@ -24,7 +24,7 @@ final class Server extends Base
 {
     protected string $name = 'forumwright';
 
-    protected string $version = '0.1.1';
+    protected string $version = '0.1.2';
 
     /** Tools, and nothing we don't have. */
     protected array $capabilities = [self::CAPABILITY_TOOLS => ['listChanged' => false]];

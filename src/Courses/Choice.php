@@ -2,10 +2,15 @@
 
 namespace Forumwright\AiConnect\Courses;
 
+use Forumwright\Groups\JoinGates;
 use Forumwright\Models\Course;
+use Forumwright\Models\Group;
 use Forumwright\Models\GroupMember;
 use Forumwright\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Throwable;
 
 /**
  * Whether students' AI apps may read a course's lessons. Whoever owns the course says so. Until they do: a course that costs
@@ -41,6 +46,28 @@ final class Choice
         }
         $group = $course->accessGroup()->first();
 
-        return $group === null || $group->paid_amount !== null;
+        return $group === null || $group->paid_amount !== null || self::isSold($group);
+    }
+
+    /**
+     * A group without a price can be one that people paid for: it had a price once, or it comes with something that's sold.
+     * Paused, over, or what they bought gives something else today: they paid for it all the same, and sells() says nothing
+     * then. A draft was never sold. If Pro's tables or another extension can't answer, it counts as sold: nobody gets an error.
+     */
+    private static function isSold(Group $group): bool
+    {
+        $id = (string) $group->id;
+        try {
+            return (Schema::hasTable('pro_group_subscriptions') && DB::table('pro_group_subscriptions')->where('group_id', $group->id)->exists())
+                || (Schema::hasTable('pro_products') && (DB::table('pro_products')->where('gives', 'group')->where('gives_what', $id)->where('status', '!=', 'draft')->exists()
+                    || DB::table('pro_purchases')->where(fn ($q) => $q->where('given', 'group')->where('given_what', $id))->orWhere('given_what', 'group:'.$id)->exists())) // "group:12": they had it already
+                || app(JoinGates::class)->sells($group, null) !== []; // by another extension
+        } catch (Throwable $e) {
+            if (Cache::add('forumwright-ai-connect:sold', 1, 86400)) { // once a day: it's asked at every lesson
+                report($e);
+            }
+
+            return true;
+        }
     }
 }

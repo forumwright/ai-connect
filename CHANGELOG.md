@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- When your site had to ask apps to come back later, they come back after a minute instead of five.
+- A course that comes with a group you sell as a product counts as one that costs something: apps read none of its lessons until its owner says so. Before, only the group's own price counted. So does a group whose price you took away, once somebody has paid for it. If you have such a course, look at its switch.
+
 ## 0.1.1
 
 - Apps usually stay connected when your site runs with another `APP_KEY` for a while, after a move or a backup: for a day they hear "try again later" instead of "connect again". A new password still ends every connection at once.

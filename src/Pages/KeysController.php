@@ -5,6 +5,7 @@ namespace Forumwright\AiConnect\Pages;
 use Forumwright\AiConnect\SignIn\Apps;
 use Forumwright\AiConnect\SignIn\Keys;
 use Forumwright\AiConnect\SignIn\Refused;
+use Forumwright\AiConnect\SignIn\SiteKey;
 use Forumwright\AiConnect\SignIn\Ways;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -60,6 +61,6 @@ final class KeysController
             [$what, $status] = [['error' => $e->error, 'error_description' => $e->getMessage()], $e->status];
         }
 
-        return response()->json($what === [] ? (object) [] : $what, $status, ['Cache-Control' => 'no-store', 'Pragma' => 'no-cache'] + ($status === 503 ? ['Retry-After' => '300'] : []), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return response()->json($what === [] ? (object) [] : $what, $status, ['Cache-Control' => 'no-store', 'Pragma' => 'no-cache'] + ($status === 503 ? ['Retry-After' => (string) SiteKey::AGAIN] : []), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 }

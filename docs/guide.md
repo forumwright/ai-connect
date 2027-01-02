@@ -67,7 +67,7 @@ On the same page, for everybody, whether they connect an app or not. Then no mem
 
 In your course, under **Edit → Details**, below who can take it: **"AI apps may read the lessons"**. Only the course's owner and admins see it.
 
-- **A course that costs something: off,** until you turn it on. An app reads a whole course in minutes.
+- **A course that costs something: off,** until you turn it on. An app reads a whole course in minutes. That includes a course that comes with a group people pay for or have paid for, by itself or as part of a product.
 - **A free course: on.** Off as long as somebody who runs the course keeps their posts out of AI.
 - A free course that costs something later goes to off by itself, until you say yes again.
 
